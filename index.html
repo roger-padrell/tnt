@@ -1,0 +1,304 @@
+<!doctype html>
+<html>
+    <head>
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=drag_pan,ink_eraser,ink_pen,pan_zoom"
+        />
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                overflow: hidden;
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    sans-serif;
+		--black: white;
+		--white: black;
+		color: var(--black);
+            }
+
+	    body.light{
+		--black: black;
+		--white: white;
+	    }
+
+            canvas {
+                display: block;
+                cursor: crosshair;
+            }
+
+            #toolbar {
+                position: absolute;
+                top: 1rem;
+                left: 50%;
+                translate: -50% 0px;
+                border: 1px solid var(--black);
+                border-radius: 0.2rem;
+                padding: 1rem;
+                background-color: var(--white);
+                display: flex;
+                justify-content: space-around;
+                align-items: center;
+            }
+
+            .tool:last-child {
+                margin-right: 0px;
+            }
+
+            .tool {
+                all: unset;
+                height: 30px;
+                width: 30px;
+                border-radius: 0.2rem;
+                border: 1px solid var(--black);
+                margin-right: 1rem;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                cursor: pointer;
+            }
+            .tool.using {
+                background-color: var(--black);
+                color: var(--white);
+            }
+
+            #topbar {
+                position: absolute;
+                left: -1px;
+                top: -1px;
+                display: flex;
+                width: 30%;
+                background-color: var(--white);
+                border: 1px solid var(--black);
+                border-radius: 0 0 0.2rem 0;
+                padding-top: 0.2rem;
+                padding-bottom: 0.2rem;
+            }
+            .menu {
+                position: relative;
+                margin-left: 1rem;
+                cursor: pointer;
+            }
+
+            .menu-cont {
+                display: none;
+                position: absolute;
+            }
+
+            .menu:hover .menu-cont {
+                top: 22px;
+                display: block;
+                border: 1px solid var(--black);
+                padding: 0.2rem;
+                background-color: var(--white);
+                display: flex;
+                flex-direction: column;
+                width: max-content;
+            }
+
+            .menu-item {
+                all: unset;
+                cursor: pointer;
+                border-bottom: 1px solid var(--black);
+            }
+
+            .menu-item:hover {
+                background-color: lightgray;
+            }
+
+            .menu-item:last-child {
+                border-bottom: none;
+            }
+
+            #swatch {
+                background: var(--white);
+                display: flex;
+                flex-direction: column;
+                height: 30px;
+                width: 30px;
+            }
+
+            input[type="color"] {
+                appearance: none;
+                -moz-appearance: none;
+                -webkit-appearance: none;
+                background: none;
+                border: 0;
+                cursor: pointer;
+                height: 30px;
+                padding: 0;
+                width: 30px;
+            }
+
+            *:focus {
+                border-radius: 0;
+                outline: none;
+            }
+
+            ::-webkit-color-swatch-wrapper {
+                padding: 0;
+            }
+
+            ::-webkit-color-swatch {
+                border: 0;
+                border-radius: 0;
+            }
+
+            ::-moz-color-swatch,
+            ::-moz-focus-inner {
+                border: 0;
+            }
+
+            ::-moz-focus-inner {
+                padding: 0;
+            }
+
+            #winput {
+                rotate: 270deg;
+                width: 40px;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="drawing-canvas"></canvas>
+        <div id="toolbar">
+            <button class="tool using" onclick="canvas.setTool('pen')">
+                <span class="material-symbols-outlined"> ink_pen </span>
+            </button>
+            <button class="tool" onclick="canvas.setTool('eraser')">
+                <span class="material-symbols-outlined"> ink_eraser </span>
+            </button>
+            <button class="tool" onclick="canvas.setTool('move')">
+                <span class="material-symbols-outlined"> drag_pan </span>
+            </button>
+            <button class="tool" onclick="canvas.setTool('zoom')">
+                <span class="material-symbols-outlined"> pan_zoom </span>
+            </button>
+            <div id="swatch" class="tool">
+                <input
+                    value="#000000"
+                    type="color"
+                    id="color"
+                    name="color"
+                    onchange="canvas.currentColor = this.value"
+                    value="#FF0000"
+                />
+            </div>
+            <div id="width" class="tool" style="border: 0px">
+                <input
+                    id="winput"
+                    onchange="canvas.currentWidth = this.value"
+                    value="2"
+                    type="range"
+                    min="2"
+                    max="20"
+                />
+            </div>
+        </div>
+        <div id="topbar">
+            <div class="menu">
+                <p>File</p>
+                <div class="menu-cont">
+                    <button
+                        class="menu-item"
+                        onclick="
+                            if (confirm('Download the drawing?')) {
+                                canvas.downloadAsImage();
+                            }
+                        "
+                    >
+                        Download image
+                    </button>
+                    <button
+                        class="menu-item"
+                        onclick="
+                            if (confirm('Start a blank drawing?')) {
+                                canvas.clearAll();
+                                localStorage.clear();
+                            }
+                        "
+                    >
+                        New file
+                    </button>
+                </div>
+            </div>
+            <div class="menu">
+                <p>Edit</p>
+                <div class="menu-cont">
+                    <button
+                        class="menu-item"
+                        onclick="
+                            canvas.config.debug = !canvas.config.debug;
+                            canvas.redraw();
+                        "
+                    >
+                        Toggle debugging
+                    </button>
+                    <button class="menu-item" onclick="toggleTheme()">
+                        Toggle theme
+                    </button>
+                </div>
+            </div>
+        </div>
+        <script src="canvas.js"></script>
+        <script>
+            const canvas = new Canvas(
+                document.getElementById("drawing-canvas"),
+                {
+                    config: {
+                        debug: true,
+                    },
+                    events: {
+                        setTool: function (tool) {
+                            document
+                                .getElementsByClassName("using")[0]
+                                .classList.remove("using");
+                            document
+                                .getElementsByClassName("tool")
+                                [alltools.indexOf(tool)].classList.add("using");
+                        },
+                    },
+                },
+            );
+            canvas.loadFromStorage();
+            canvas.redraw();
+
+            window.theme = localStorage.theme || "light";
+            function toggleTheme() {
+                window.theme = window.theme == "light" ? "dark" : "light";
+                localStorage.theme = window.theme;
+                loadTheme();
+            }
+            function loadTheme() {
+                canvas.saveToStorage();
+                let str = localStorage.drawing_data;
+
+		if(window.theme == "light"){
+		    str = str.replaceAll("#FFFFFF","#000000")
+		    canvas.config.bg = "white";
+		    document.body.classList.add("light");
+		    color.value="#000000";
+		}
+		else{
+		    str = str.replaceAll("#000000","#FFFFFF")
+		    canvas.config.bg = "black";
+		    document.body.classList.remove("light");
+		    color.value="#ffffff";
+		}
+
+		color.onchange();
+		localStorage.drawing_data = str;
+		canvas.loadFromStorage();
+		canvas.redraw();
+            }
+
+	    loadTheme();
+        </script>
+    </body>
+</html>
