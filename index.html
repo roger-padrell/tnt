@@ -226,6 +226,27 @@
                     >
                         New file
                     </button>
+		    <button
+                        class="menu-item"
+                        onclick="
+                            if (confirm('Export drawing?')) {
+                                exportDrawing();
+                            }
+                        "
+                    >
+                        Export drawing
+                    </button>
+		    <button
+                        class="menu-item"
+                        onclick="
+                            if (confirm('Import drawing (and clear current one)?')) {
+                                importDrawing();
+                            }
+                        "
+                    >
+                        Import Drawing
+                    </button>
+
                 </div>
             </div>
             <div class="menu">
@@ -252,7 +273,7 @@
                 document.getElementById("drawing-canvas"),
                 {
                     config: {
-                        debug: true,
+                        debug: false,
                     },
                     events: {
                         setTool: function (tool) {
@@ -299,6 +320,31 @@
             }
 
 	    loadTheme();
+
+	    function download(filename, textInput) {
+                  var element = document.createElement('a');
+                  element.setAttribute('href','data:text/plain;charset=utf-8, ' + encodeURIComponent(textInput));
+                  element.setAttribute('download', filename);
+                  document.body.appendChild(element);
+                  element.click();
+                  //document.body.removeChild(element);
+            }
+
+	    function exportDrawing(){
+		download("drawing.tnt",localStorage.drawing_data);
+	    }
+
+	    async function importDrawing(){
+		var element = document.createElement("input")
+		element.type = "file"
+		element.accept = ".tnt"
+		element.click()
+		element.onchange = async function(){
+		    localStorage.drawing_data = await element.files[0].text()
+		    canvas.loadFromStorage();
+		    canvas.redraw();
+		}
+	    }
         </script>
     </body>
 </html>
