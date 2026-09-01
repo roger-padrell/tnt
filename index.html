@@ -165,8 +165,9 @@
             }
         </style>
     </head>
-    <body>
+    <body onMouseMove=moveMousePointer>
         <canvas id="drawing-canvas"></canvas>
+		<div id="pointer" style="position: absolute; background-color: red; height: 1px, width: 1px"></div>
         <div id="toolbar">
             <button class="tool using" onclick="canvas.setTool('pen')">
                 <span class="material-symbols-outlined"> ink_pen </span>
@@ -269,6 +270,11 @@
         </div>
         <script src="canvas.js"></script>
         <script>
+			function moveMousePointer(e){
+				pointer.style.x = e.clientX + "px";
+				pointer.style.y = e.clientY + "px";
+			}
+			
             const canvas = new Canvas(
                 document.getElementById("drawing-canvas"),
                 {
